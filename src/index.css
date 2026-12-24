@@ -470,7 +470,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.02; text-transf
 .foot-cta { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; padding-bottom: 46px; margin-bottom: 46px; border-bottom: 1px solid var(--line); }
 .foot-cta h3 { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.05; }
 .foot-addr { margin-top: 18px; font-family: var(--mono); font-size: 12.5px; letter-spacing: .5px; color: var(--muted); }
-.foot-loc { display: block; font-family: var(--sans); font-weight: 600; font-size: 15px; letter-spacing: 1px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; transition: color .25s; }
+.foot-loc { display: block; font-family: var(--sans); font-weight: 600; font-size: 15px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; transition: color .25s; }
 .foot-loc:hover { color: var(--white); }
 .foot-up { font-family: var(--mono); font-size: 13px; letter-spacing: 1px; color: var(--muted); transition: color .25s; }
 .foot-up:hover { color: var(--orange); }

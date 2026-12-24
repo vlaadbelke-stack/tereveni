@@ -113,6 +113,17 @@
       "permanent": true
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "tereveni-studio.vercel.app"
+        }
+      ],
+      "destination": "https://tereveni.studio/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {

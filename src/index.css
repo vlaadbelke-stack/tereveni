@@ -261,7 +261,10 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.02; text-transf
 .svc h3 { font-size: 27px; margin-top: 24px; letter-spacing: -0.02em; }
 .svc p { color: var(--muted); margin-top: 14px; font-size: 15.5px; line-height: 1.6; }
 .svc-tags { margin-top: auto; padding-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
-.svc-tags span { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 100px; padding: 6px 12px; }
+.svc-tags span, .svc-tags a { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 100px; padding: 6px 12px; }
+/* мітка-посилання: рамка й текст як у кнопки поруч, щоб було видно, що вона клікабельна */
+.svc-tags a { position: relative; z-index: 3; color: var(--white); border-color: rgba(255,139,0,0.4); transition: color .25s, border-color .25s; }
+.svc-tags a:hover, .svc-tags a:focus-visible { color: var(--orange); border-color: var(--orange); }
 /* Флагман: фото займає праву половину до самого краю картки. Раніше це був
    вклеєний прямокутник 260×180 у куті — читався як віджет-прев'ю, а не як доказ
    того, що студія існує. Паддінг перенесено з картки на текстову колонку. */
@@ -475,8 +478,8 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.02; text-transf
 .foot-brand { max-width: 320px; }
 .foot-brand p { color: var(--muted); font-size: 14.5px; margin-top: 18px; line-height: 1.6; }
 .foot-cols { display: flex; gap: 70px; flex-wrap: wrap; }
-.foot-col h5 { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-2); margin-bottom: 18px; }
-.foot-col a { display: block; color: var(--muted); font-size: 14.5px; margin-bottom: 12px; transition: color .25s; }
+.foot-col h5 { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-2); margin-bottom: 12px; }
+.foot-col a { display: block; color: var(--muted); font-size: 14.5px; padding: 6px 0; transition: color .25s; }
 .foot-col a:hover { color: var(--orange); }
 .foot-bot { margin-top: 50px; padding-top: 26px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: var(--muted-2); font-size: 13px; flex-wrap: wrap; gap: 12px; font-family: var(--mono); letter-spacing: 1px; }
 

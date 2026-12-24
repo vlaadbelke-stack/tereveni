@@ -23,7 +23,7 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
 
 function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [v, setV] = useState(0);
+  const [v, setV] = useState(to); // старт із кінцевого числа: інакше в пререндері й для Google стоїть «0 місць»
   const started = useRef(false);
   useEffect(() => {
     const el = ref.current; if (!el) return;
@@ -145,6 +145,13 @@ const SERVICES = [
   { n: '03', slug: 'outdoor', t: 'Зйомка на виїзді', d: 'Знімаємо там, де ваш бізнес: офіс, виробництво, захід. Привозимо світло, звук і команду.', tags: ['репортаж', 'івент', 'промо', 'на локації'], ico: '/icon-play.webp', calc: 'Виїзна зйомка' },
   { n: '04', slug: 'live', t: 'Онлайн-трансляції', d: 'Прямі ефіри без збоїв: мультикамера, режисура, вивід на YouTube і соцмережі одночасно.', tags: ['мультикам', 'режисура', 'стрім'], ico: '/icon-clap.webp', calc: 'Онлайн-трансляція' },
 ];
+
+// Формати, під які є окрема сторінка: тег у картці веде на неї
+const TAG_LINKS: Record<string, string> = {
+  'подкаст': '/service/podcast',
+  'YouTube-шоу': '/service/youtube-show',
+  'експертний контент': '/service/content',
+};
 
 // Роботи тепер у works.ts: список у базі (Олег керує з /admin) + вбудований запасний.
 
@@ -329,8 +336,12 @@ export function SiteFooter() {
             {/* QA 01.08: футер вів на видалені сторінки послуг — тепер актуальна лінійка */}
             <div className="foot-col">
               <h5>Послуги</h5>
-              <a href="/#services">YouTube під ключ</a>
-              <a href="/#services">Зйомка на студії</a>
+              {/* 25.12: сторінки подкасту, шоу й контенту не мали жодного посилання із сайту,
+                  тому Google їх не відкривав. Підвал є скрізь, цього досить. */}
+              <a href="/service/production">YouTube під ключ</a>
+              <a href="/service/podcast">Подкаст під ключ</a>
+              <a href="/service/youtube-show">YouTube-шоу</a>
+              <a href="/service/content">Контент під ключ</a>
               <a href="/#services">Зйомка на виїзді</a>
               <a href="/#services">Онлайн-трансляції</a>
             </div>
@@ -689,7 +700,7 @@ export default function App() {
                   <div className="svc-n">{s.n}</div>
                   <h3>{s.t}</h3>
                   <p>{s.d}</p>
-                  <div className="svc-tags">{s.tags.map((t) => <span key={t}>{t}</span>)}</div>
+                  <div className="svc-tags">{s.tags.map((t) => TAG_LINKS[t] ? <a key={t} href={TAG_LINKS[t]}>{t}</a> : <span key={t}>{t}</span>)}</div>
                   <div className="svc-foot">
                     <button className="svc-calc" onClick={() => setQuiz(s.slug)}>Розрахувати вартість</button>
                   </div>

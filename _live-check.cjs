@@ -1,4 +1,4 @@
-const { chromium } = require('C:/Claude/clients/kodmezczyznynetpl/node_modules/playwright');
+const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   for (const r of ['/pro-nas', '/service/podcast', '/portfolio']) {

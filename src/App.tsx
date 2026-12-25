@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import LocGallery from './LocGallery';
 import QuizModal from './QuizModal';
@@ -72,16 +72,59 @@ export const Ico = ({ k, s = 20 }: { k: string; s?: number }) => (
 // Один список на весь сайт — інакше після кожного перенесення блоку десь лишаються биті якорі
 // (так уже сталось із /#audience і /#why, коли ці секції поїхали на «Про нас»).
 // href абсолютні, тому працюють і з підсторінок.
-export const NAV_LINKS = [
+// 25.12: додано «Послуги» зі списком сторінок, на які раніше не було посилань. Пункти Олега не чіпали.
+type NavItem = { t: string; h: string };
+const SERVICE_LINKS: NavItem[] = [
+  { t: 'Подкаст під ключ', h: '/service/podcast' },
+  { t: 'YouTube-шоу', h: '/service/youtube-show' },
+  { t: 'Контент під ключ', h: '/service/content' },
+];
+export const NAV_LINKS: (NavItem | { t: string; sub: NavItem[] })[] = [
   { t: 'Про нас', h: '/pro-nas' },
   { t: 'Ціни', h: '/#services' },
   { t: 'Ютюб під ключ', h: '/service/production' },
+  { t: 'Послуги', sub: SERVICE_LINKS },
   { t: 'Локації', h: '/#locations' },
   { t: 'Роботи', h: '/portfolio' },
 ];
+
+const Chevron = () => (
+  <svg className="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3.2 5 6.8l3.5-3.6" /></svg>
+);
+
+/* Пункт шапки зі списком. Посилання завжди в розмітці (ховає лише CSS), щоб їх бачили пошуковики.
+   Мишею відкривається наведенням, на планшеті дотиком, з клавіатури Enter; Escape закриває. */
+function NavDrop({ t, sub }: { t: string; sub: NavItem[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const hover = useRef(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const onMouse = (on: boolean) => (e: React.PointerEvent) => { if (e.pointerType === 'mouse') { hover.current = on; setOpen(on); } };
+  return (
+    <div ref={ref} className={`nav-drop ${open ? 'open' : ''}`} onPointerEnter={onMouse(true)} onPointerLeave={onMouse(false)}
+      onBlur={(e) => { if (!hover.current && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      {/* миша вже відкрила список наведенням, тож клік його не закриває */}
+      <button type="button" className="nav-drop-btn" aria-expanded={open} aria-controls="nav-services" onClick={() => setOpen((o) => hover.current || !o)}>{t}<Chevron /></button>
+      <div className="nav-dd" id="nav-services">
+        {/* на вузьких екранах «Ютюб під ключ» переїжджає з рядка сюди, див. .nav-yt */}
+        <a className="nav-yt" href="/service/production">YouTube під ключ</a>
+        {sub.map((l) => <a key={l.h} href={l.h}>{l.t}</a>)}
+      </div>
+    </div>
+  );
+}
 export const NavLinks = () => (
   <div className="nav-links">
-    {NAV_LINKS.map((l) => <a key={l.h} href={l.h}>{l.t}</a>)}
+    {NAV_LINKS.map((l) => 'sub' in l
+      ? <NavDrop key={l.t} t={l.t} sub={l.sub} />
+      : <a key={l.h} href={l.h} className={l.h === '/service/production' ? 'nav-yt' : undefined}>{l.t}</a>)}
   </div>
 );
 
@@ -337,11 +380,9 @@ export function SiteFooter() {
             <div className="foot-col">
               <h5>Послуги</h5>
               {/* 25.12: сторінки подкасту, шоу й контенту не мали жодного посилання із сайту,
-                  тому Google їх не відкривав. Підвал є скрізь, цього досить. */}
+                  тому Google їх не відкривав. Той самий список, що в меню. */}
               <a href="/service/production">YouTube під ключ</a>
-              <a href="/service/podcast">Подкаст під ключ</a>
-              <a href="/service/youtube-show">YouTube-шоу</a>
-              <a href="/service/content">Контент під ключ</a>
+              {SERVICE_LINKS.map((l) => <a key={l.h} href={l.h}>{l.t}</a>)}
               <a href="/#services">Зйомка на виїзді</a>
               <a href="/#services">Онлайн-трансляції</a>
             </div>
@@ -382,6 +423,7 @@ export default function App() {
   const works = useWorks();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [menuSub, setMenuSub] = useState(false); // «Послуги» в мобільному меню
   const [contactOpen, setContactOpen] = useState(false);
   const [phoneCopied, setPhoneCopied] = useState(false);
   // 3.10: на телефоні «Написати» — значок 💬 у шапці, відкриває месенджери й копіювання номера
@@ -580,7 +622,7 @@ export default function App() {
       {writeOpen && <div className="mwrite-overlay" onClick={() => setWriteOpen(false)} />}
 
       {/* Мобільне меню: рядки на всю ширину з розділювальними рисками, усе по лівому краю.
-          Нумерація 01…05 перегукується з нумерацією послуг на сайті. Рядки заїжджають
+          Нумерація 01…06 перегукується з нумерацією послуг на сайті. Рядки заїжджають
           по черзі — затримка лише на відкритті, щоб закриття лишалось миттєвим. */}
       <div id="mobile-menu" className={`mobile-menu ${menu ? 'open' : ''}`}>
         <div className="mm-head">
@@ -589,14 +631,24 @@ export default function App() {
         </div>
 
         <nav className="mm-nav">
-          {NAV_LINKS.map((l, i) => (
-            <a key={l.h} href={l.h} onClick={() => setMenu(false)}
-              style={{ transitionDelay: menu ? `${0.08 + i * 0.05}s` : '0s' }}>
-              <span className="mm-n">{String(i + 1).padStart(2, '0')}</span>
-              <span className="mm-t">{l.t}</span>
-              <span className="mm-ar" aria-hidden="true">→</span>
-            </a>
-          ))}
+          {NAV_LINKS.map((l, i) => {
+            const n = <span className="mm-n">{String(i + 1).padStart(2, '0')}</span>;
+            const style = { transitionDelay: menu ? `${0.08 + i * 0.05}s` : '0s' };
+            return 'sub' in l ? (
+              <Fragment key={l.t}>
+                <button type="button" className="mm-row" style={style} aria-expanded={menuSub} aria-controls="mm-services" onClick={() => setMenuSub((o) => !o)}>
+                  {n}<span className="mm-t">{l.t}</span><span className="mm-ar"><Chevron /></span>
+                </button>
+                <div className="mm-sub" id="mm-services" hidden={!menuSub}>
+                  {l.sub.map((s) => <a key={s.h} href={s.h} onClick={() => setMenu(false)}>{s.t}</a>)}
+                </div>
+              </Fragment>
+            ) : (
+              <a key={l.h} href={l.h} className="mm-row" style={style} onClick={() => setMenu(false)}>
+                {n}<span className="mm-t">{l.t}</span><span className="mm-ar" aria-hidden="true">→</span>
+              </a>
+            );
+          })}
         </nav>
 
         <div className="mm-foot">

@@ -129,6 +129,29 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.02; text-transf
 .nav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 2px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .32s cubic-bezier(.16,1,.3,1); }
 .nav-links a:hover { color: var(--white); }
 .nav-links a:hover::after { transform: scaleX(1); }
+/* «Послуги» зі списком: рядок як решта пунктів, панель як у «Написати» */
+.nav-drop { position: relative; display: flex; }
+.nav-drop-btn { display: inline-flex; align-items: center; gap: 7px; padding: 0; background: none; border: 0; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; transition: color .25s; }
+.nav-drop.open .nav-drop-btn { color: var(--white); }
+.chev { flex-shrink: 0; transition: transform .25s, color .25s; }
+.nav-drop.open .chev, [aria-expanded="true"] .chev { transform: rotate(180deg); color: var(--orange); }
+.nav-dd {
+  position: absolute; top: calc(100% + 16px); left: -21px; z-index: 999; min-width: 214px;
+  background: #1b1a19; border: 1px solid var(--line-2); border-radius: 16px; padding: 7px;
+  box-shadow: 0 28px 70px -14px rgba(0,0,0,0.75);
+  opacity: 0; visibility: hidden; transform: translateY(-8px);
+  transition: opacity .2s, transform .28s cubic-bezier(.16,1,.3,1), visibility .2s;
+}
+.nav-drop.open .nav-dd { opacity: 1; visibility: visible; transform: none; }
+.nav-dd::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 18px; } /* місток, щоб курсор не «губив» список */
+.nav-links .nav-dd a { display: block; padding: 13px 14px; border-radius: 11px; font-size: 14.5px; font-weight: 600; line-height: 1.2; color: var(--white); text-transform: none; letter-spacing: 0; white-space: nowrap; transition: background .2s, color .2s; }
+.nav-links .nav-dd a::after { content: none; }
+.nav-links .nav-dd a:hover, .nav-links .nav-dd a:focus-visible { background: rgba(255,255,255,0.05); color: var(--orange-2); }
+.nav-links .nav-dd a + a { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
+/* Шість пунктів стають у рядок лише від 1200px. Вужче «Ютюб під ключ» ховається з рядка у список «Послуги». */
+@media (min-width: 1200px) { .nav-links .nav-dd .nav-yt { display: none; } .nav-links .nav-dd .nav-yt + a { border-top: 0; border-radius: 11px; } }
+@media (max-width: 1199px) { .nav-links > .nav-yt { display: none; } }
+@media (max-width: 1023px) { .nav-links { gap: 18px; } }
 .nav-cta { padding: 11px 22px; font-size: 14px; }
 /* Номер у шапці (3.10): тихий текст, помаранчева лише іконка — головний акцент лишається за «Забронювати» */
 .nav-phone { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; color: var(--white); font-family: var(--sans); font-weight: 700; font-size: 15px; letter-spacing: .04em; white-space: nowrap; transition: color .2s; }
@@ -785,23 +808,30 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.02; text-transf
 /* Рядки ділять вільну висоту порівну: список заповнює екран, а не збивається
    вгору з дірою перед кнопкою. min-height рятує в альбомній орієнтації. */
 .mm-nav { display: flex; flex-direction: column; flex: 1; }
-.mobile-menu .mm-nav a {
-  flex: 1 1 0; min-height: 62px; max-height: 108px;
-  display: flex; align-items: center; gap: 16px; padding: 16px 20px;
-  border-bottom: 1px solid var(--line); color: var(--white);
+.mobile-menu .mm-row {
+  flex: 1 1 0; min-height: 54px; max-height: 108px; width: 100%;
+  display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+  background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--white);
+  font-family: inherit; text-align: left; cursor: pointer;
   font-size: clamp(21px, 5.6vw, 26px); font-weight: 600; line-height: 1.1;
   text-transform: uppercase; letter-spacing: .01em;
   opacity: 0; transform: translateX(-14px);
   transition: opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1), background-color .25s;
 }
-.mobile-menu.open .mm-nav a { opacity: 1; transform: none; }
-.mobile-menu .mm-nav a:active { background: rgba(255,255,255,0.04); }
+.mobile-menu.open .mm-row { opacity: 1; transform: none; }
+.mobile-menu .mm-row:active { background: rgba(255,255,255,0.04); }
 .mm-n {
   font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: 1px;
   color: var(--orange); opacity: .85; flex-shrink: 0;
 }
 .mm-t { flex: 1; }
 .mm-ar { font-size: 17px; color: var(--muted-2); flex-shrink: 0; }
+.mm-ar .chev { width: 15px; height: 15px; display: block; }
+/* список під «Послуги»: на спільній осі з назвами пунктів */
+.mm-sub { flex-shrink: 0; padding: 4px 20px 6px 52px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,0.025); }
+.mm-sub a { display: flex; align-items: center; min-height: 46px; font-size: 16.5px; font-weight: 500; color: var(--white); }
+.mm-sub a + a { border-top: 1px solid var(--line); }
+.mm-sub a:active { color: var(--orange); }
 
 /* Низ меню притиснутий донизу, коли є вільне місце, але не налазить при малій висоті */
 .mm-foot { margin-top: auto; padding: 26px 20px 30px; display: flex; flex-direction: column; gap: 18px; }
@@ -1014,6 +1044,11 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0; line-height: 1.02; text-transf
   .svc h3 { font-size: 17.5px; margin-top: 0; }
   .svc p { font-size: 13px; margin-top: 5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .svc-tags { display: none; }
+  /* на телефоні з міток лишаються тільки посилання на сторінки послуг */
+  .svc-tags:has(a) { display: flex; padding-top: 14px; }
+  .svc-tags:has(a) span { display: none; }
+  .svc-tags a { display: inline-flex; align-items: center; min-height: 36px; }
+  .svc-tags a::after { content: ''; position: absolute; inset: -4px; } /* зона дотику 44px */
   .svc-foot { margin-top: 12px; }
   .svc-calc { padding: 8px 13px; font-size: 11.5px; }
   .svc-grid { gap: 10px; }

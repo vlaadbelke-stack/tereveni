@@ -1,5 +1,5 @@
 const http = require('http'), fs = require('fs'), path = require('path');
-const { chromium } = require('C:/Claude/clients/kodmezczyznynetpl/node_modules/playwright');
+const { chromium } = require('playwright');
 const DIST = path.join(__dirname, 'dist');
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.webp':'image/webp', '.jpg':'image/jpeg', '.png':'image/png', '.mp4':'video/mp4', '.xml':'application/xml', '.txt':'text/plain' };
 const srv = http.createServer((req, res) => {

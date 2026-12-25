@@ -101,7 +101,11 @@ function NavDrop({ t, sub }: { t: string; sub: NavItem[] }) {
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (ref.current?.querySelector('.nav-dd')?.contains(document.activeElement)) ref.current.querySelector<HTMLElement>('.nav-drop-btn')?.focus();
+      setOpen(false);
+    };
     document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
@@ -114,7 +118,7 @@ function NavDrop({ t, sub }: { t: string; sub: NavItem[] }) {
       <button type="button" className="nav-drop-btn" aria-expanded={open} aria-controls="nav-services" onClick={() => setOpen((o) => hover.current || !o)}>{t}<Chevron /></button>
       <div className="nav-dd" id="nav-services">
         {/* на вузьких екранах «Ютюб під ключ» переїжджає з рядка сюди, див. .nav-yt */}
-        <a className="nav-yt" href="/service/production">YouTube під ключ</a>
+        <a className="nav-yt" href="/service/production">Ютюб під ключ</a>
         {sub.map((l) => <a key={l.h} href={l.h}>{l.t}</a>)}
       </div>
     </div>

@@ -140,9 +140,9 @@ export const Brand = ({ h = 26 }: { h?: number }) => (
   </span>
 );
 
-// Календар бронювання Олега (cal.com) — «Забронювати» веде сюди, нова вкладка
-const BOOKING_URL = 'https://cal.com/tereveni-studio-ydalq2/%D0%B1%D1%80%D0%BE%D0%BD%D1%8E%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F-%D1%81%D1%82%D1%83%D0%B4%D1%96%D1%96-%D1%82%D0%B5%D1%80%D0%B5%D0%B2%D0%B5%D0%BD%D1%96';
-const bookProps = { href: BOOKING_URL, target: '_blank' as const, rel: 'noreferrer' };
+// «Забронювати» веде до форми заявки (Олег, 26.12): календар cal.com не дав жодного запису.
+// На саму форму, а не на #contact: на телефоні там спершу текст, форма нижче екрана.
+const bookProps = { href: '#cform', 'data-track': 'click_booking' };
 
 // Дропдаун «Написати» (було «Зв'язатися», референс Олега 29.07; 3.10 — номер винесено
 // в шапку окремо, тож тут лише месенджери). 3D-іконки з бібліотеки, WhatsApp — згенерована 3D у тому ж стилі (3.10).
@@ -288,7 +288,7 @@ export function ContactForm() {
     }
   };
   if (sent) return (
-    <div className="cform cform-done">
+    <div id="cform" className="cform cform-done">
       <div className="cform-check">✓</div>
       <h3>Дякуємо!</h3>
       <p>Отримали ваш запит — звʼяжемось найближчим часом і безкоштовно розберемо формат.</p>
@@ -776,7 +776,7 @@ export default function App() {
             <p className="lead" style={{ marginTop: 18 }}>Підберіть локацію, яка пасує під ваш проєкт.</p>
           </Reveal>
         </div>
-        <Reveal delay={0.08}><LocGallery bookUrl={BOOKING_URL} /></Reveal>
+        <Reveal delay={0.08}><LocGallery bookProps={bookProps} /></Reveal>
       </section>
 
       {/* PROCESS */}

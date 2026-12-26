@@ -52,7 +52,7 @@ export const GALLERY: Slide[] = [
 // інакше барабан крутився б у нікуди, а сітка «дихала» б при доданні локації.
 const SECTOR_ORDER = ['Graphite', 'Brooklyn', 'Modern', 'Retro', 'Кастом'];
 
-export default function LocGallery({ bookUrl }: { bookUrl: string }) {
+export default function LocGallery({ bookProps }: { bookProps: { href: string } }) {
   const n = GALLERY.length;
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 640px)').matches);
   useEffect(() => {
@@ -302,7 +302,7 @@ export default function LocGallery({ bookUrl }: { bookUrl: string }) {
                 : <i className={`lg3-fill hint ${hoverLoc === s.loc ? 'on' : ''}`} />}
             </button>
           ))}
-          <a className="lg3-seg lg3-cta" href={bookUrl} target="_blank" rel="noreferrer">
+          <a className="lg3-seg lg3-cta" {...bookProps}>
             <span>Забронювати цю локацію</span>
           </a>
         </div>

@@ -23,6 +23,9 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 section[id], header[id] { scroll-margin-top: 82px; }
+/* форма: запас на анімацію появи (картка ще зсунута вниз), на ПК ще й на заголовок ліворуч */
+#cform { scroll-margin-top: 112px; }
+@media (min-width: 901px) { #cform { scroll-margin-top: 160px; } }
 body {
   background: var(--bg);
   color: var(--white);

@@ -20,7 +20,7 @@ export function track(event: string, params: Record<string, string> = {}) {
   if (m) w.fbq?.('track', m, m === 'Contact' ? { channel: event.replace('click_', '') } : undefined)
 }
 
-// Телефон, Telegram, Instagram і календар бронювання: один слухач на весь сайт замість правок у кожній кнопці
+// Телефон, Telegram, Instagram і «Забронювати» (data-track): один слухач на весь сайт замість правок у кожній кнопці
 export function trackClicks() {
   document.addEventListener('click', (e) => {
     const a = (e.target as Element | null)?.closest?.('a')
@@ -30,7 +30,7 @@ export function trackClicks() {
     else if (h.includes('t.me/')) track('click_telegram')
     else if (h.includes('wa.me/')) track('click_whatsapp')
     else if (h.includes('instagram.com/')) track('click_instagram')
-    else if (h.includes('cal.com/')) track('click_booking')
+    else if (a.dataset.track) track(a.dataset.track)
   })
 }
 
